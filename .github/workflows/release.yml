@@ -22,6 +22,7 @@ jobs:
         id: mod
         run: |
           echo "name=$(jq -r .name info.json)" >> "$GITHUB_OUTPUT"
+          echo "title=$(jq -r .title info.json)" >> "$GITHUB_OUTPUT"
           echo "version=$(jq -r .version info.json)" >> "$GITHUB_OUTPUT"
 
       - name: Skip versions that are already released
@@ -50,6 +51,7 @@ jobs:
           VERSION: ${{ steps.mod.outputs.version }}
         run: |
           awk -v version="$VERSION" '
+            { sub(/\r$/, "") }
             /^Version: / { found = ($2 == version); next }
             /^-+$/ { if (found) exit; next }
             found && /^Date: / { sub(/^Date: */, ""); print "_Released " $0 "_\n"; next }
@@ -69,9 +71,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           NAME: ${{ steps.mod.outputs.name }}
+          TITLE: ${{ steps.mod.outputs.title }}
           VERSION: ${{ steps.mod.outputs.version }}
         run: |
           gh release create "v$VERSION" "${NAME}_${VERSION}.zip" \
-            --title "Logistic Ledger $VERSION" \
+            --title "$TITLE $VERSION" \
             --notes-file notes.md \
             --target "$GITHUB_SHA"
