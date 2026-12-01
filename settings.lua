@@ -7,6 +7,13 @@ data:extend({
         order = "a"
     },
     {
+        type = "bool-setting",
+        name = "logistic-ledger-show-hud",
+        setting_type = "runtime-per-user",
+        default_value = true,
+        order = "ab"
+    },
+    {
         type = "int-setting",
         name = "logistic-ledger-refresh-interval",
         setting_type = "runtime-per-user",

@@ -48,37 +48,86 @@ function ledger.surfaces(force, include_personal)
     return groups
 end
 
-function ledger.summary(networks)
+-- Networks covered by a scope: { all_surfaces = bool, surface_name = string, network_id = number? }
+function ledger.resolve(groups, scope)
+    local networks = {}
+    for _, group in pairs(groups) do
+        if scope.all_surfaces or group.surface.name == scope.surface_name then
+            for _, network in pairs(group.networks) do
+                if not scope.network_id or network.network_id == scope.network_id then
+                    networks[#networks + 1] = network
+                end
+            end
+        end
+    end
+    return networks
+end
+
+-- ========================================================================
+-- Health
+-- ========================================================================
+
+function ledger.network_summary(network)
     local summary = {
         roboports = 0,
-        logistic_available = 0,
-        logistic_total = 0,
-        construction_available = 0,
-        construction_total = 0,
+        to_charge = 0,
+        logistic_available = network.available_logistic_robots,
+        logistic_total = network.all_logistic_robots,
+        construction_available = network.available_construction_robots,
+        construction_total = network.all_construction_robots,
         storage_chests = 0,
         storage_slots = 0,
         storage_free = 0
     }
 
-    for _, network in pairs(networks) do
-        summary.roboports = summary.roboports + #network.cells
-        summary.logistic_available = summary.logistic_available + network.available_logistic_robots
-        summary.logistic_total = summary.logistic_total + network.all_logistic_robots
-        summary.construction_available = summary.construction_available + network.available_construction_robots
-        summary.construction_total = summary.construction_total + network.all_construction_robots
+    for _, cell in pairs(network.cells) do
+        summary.roboports = summary.roboports + 1
+        summary.to_charge = summary.to_charge + cell.to_charge_robot_count
+    end
 
-        -- Characters also expose storage points; only real chests count towards capacity.
-        for _, storage in pairs(network.storages) do
-            if storage.type == "logistic-container" then
-                local inventory = storage.get_inventory(defines.inventory.chest)
-                summary.storage_chests = summary.storage_chests + 1
-                summary.storage_slots = summary.storage_slots + #inventory
-                summary.storage_free = summary.storage_free + inventory.count_empty_stacks()
-            end
+    -- Characters also expose storage points; only real chests count towards capacity.
+    for _, storage in pairs(network.storages) do
+        if storage.type == "logistic-container" then
+            local inventory = storage.get_inventory(defines.inventory.chest)
+            summary.storage_chests = summary.storage_chests + 1
+            summary.storage_slots = summary.storage_slots + #inventory
+            summary.storage_free = summary.storage_free + inventory.count_empty_stacks()
         end
     end
 
     return summary
+end
+
+function ledger.merge_summaries(summaries)
+    local merged = {}
+    for _, summary in pairs(summaries) do
+        for key, value in pairs(summary) do merged[key] = (merged[key] or 0) + value end
+    end
+    return merged
+end
+
+-- Problems worth flagging, as locale keys under logistic-ledger.issue-*.
+function ledger.issues(summary)
+    local issues = {}
+
+    if (summary.storage_chests or 0) == 0 then
+        issues[#issues + 1] = "no-storage"
+    elseif summary.storage_free <= summary.storage_slots * 0.1 then
+        issues[#issues + 1] = "storage-full"
+    end
+
+    if (summary.logistic_total or 0) == 0 then
+        issues[#issues + 1] = "no-robots"
+    elseif summary.logistic_available == 0 then
+        issues[#issues + 1] = "robots-busy"
+    end
+
+    local robots = (summary.logistic_total or 0) + (summary.construction_total or 0)
+    if (summary.to_charge or 0) > math.max(10, robots * 0.1) then
+        issues[#issues + 1] = "charging"
+    end
+
+    return issues
 end
 
 -- ========================================================================
@@ -103,6 +152,19 @@ function ledger.contents(networks)
     return totals
 end
 
+-- Counts of one item per quality: { [quality name] = count }, only qualities that are present.
+function ledger.item_qualities(networks, name)
+    local counts = {}
+    for quality in pairs(prototypes.quality) do
+        local count = 0
+        for _, network in pairs(networks) do
+            count = count + network.get_item_count({ name = name, quality = quality })
+        end
+        if count > 0 then counts[quality] = count end
+    end
+    return counts
+end
+
 local order_keys = {}
 
 local function order_key(name)
@@ -120,16 +182,12 @@ local function quality_level(quality)
     return prototype and prototype.level or 0
 end
 
-local function matches(name, search)
-    return search == "" or name:gsub("-", " "):find(search, 1, true) ~= nil or name:find(search, 1, true) ~= nil
-end
-
 -- Flattens contents into grid entries: one per item, or one per item and quality when split.
-function ledger.entries(contents, split_qualities, search, sort)
+function ledger.entries(contents, split_qualities, matches, sort)
     local entries = {}
 
     for name, qualities in pairs(contents) do
-        if matches(name, search) then
+        if matches(name) then
             if split_qualities then
                 for quality, count in pairs(qualities) do
                     entries[#entries + 1] = { name = name, quality = quality, count = count, qualities = { [quality] = count } }
@@ -203,6 +261,43 @@ function ledger.in_transit(networks, name)
     return result
 end
 
+-- What requester, buffer and personal logistic points ask for, and how much of that is still missing.
+function ledger.demand(networks, name, qualities)
+    local demand = { requesters = 0, requested = 0, contained = 0, incoming = 0, missing = 0 }
+
+    for _, network in pairs(networks) do
+        for _, point in pairs(network.requester_points) do
+            local requested, quality = 0, nil
+            if point.enabled then
+                for _, filter in pairs(point.filters or {}) do
+                    if filter.name == name and filter.count > 0 and (not filter.quality or qualities[filter.quality]) then
+                        requested = requested + filter.count
+                        quality = filter.quality
+                    end
+                end
+            end
+
+            if requested > 0 then
+                local contained = point.owner.get_item_count({ name = name, quality = quality })
+                local incoming = 0
+                for _, entry in pairs(point.targeted_items_deliver) do
+                    if entry.name == name and (not quality or entry.quality == quality) then
+                        incoming = incoming + entry.count
+                    end
+                end
+
+                demand.requesters = demand.requesters + 1
+                demand.requested = demand.requested + requested
+                demand.contained = demand.contained + math.min(contained, requested)
+                demand.incoming = demand.incoming + incoming
+                demand.missing = demand.missing + math.max(0, requested - contained - incoming)
+            end
+        end
+    end
+
+    return demand
+end
+
 -- The entities holding the most of an item, biggest first.
 function ledger.holders(networks, name, qualities, limit)
     local holders = {}
@@ -224,22 +319,47 @@ function ledger.holders(networks, name, qualities, limit)
     return holders
 end
 
--- Per-network totals of an item, for scopes that cover several networks.
-function ledger.network_totals(networks, name, qualities)
-    local totals = {}
+-- Side by side supply per network, for scopes that cover several networks.
+function ledger.compare(networks, name, qualities)
+    local rows = {}
 
     for _, network in pairs(networks) do
-        local count = 0
+        local counts, total = {}, 0
+        for _, mode in pairs(ledger.supply_modes) do counts[mode] = 0 end
+
         for quality in pairs(qualities) do
-            count = count + network.get_item_count({ name = name, quality = quality })
+            local item = { name = name, quality = quality }
+            total = total + network.get_item_count(item)
+            local supply = network.get_supply_counts(item)
+            for _, mode in pairs(ledger.supply_modes) do counts[mode] = counts[mode] + supply[mode] end
         end
-        if count > 0 then
-            totals[#totals + 1] = { network = network, count = count }
+
+        if total > 0 then
+            rows[#rows + 1] = { network = network, counts = counts, total = total }
         end
     end
 
-    table.sort(totals, function(a, b) return a.count > b.count end)
-    return totals
+    table.sort(rows, function(a, b) return a.total > b.total end)
+    return rows
+end
+
+-- The figure a watchlist pin tracks: the network total, or the stock of one supply mode.
+function ledger.watch_count(networks, name, quality, mode)
+    local total = 0
+    local qualities = quality and { [quality] = true } or prototypes.quality
+
+    for _, network in pairs(networks) do
+        for quality_name in pairs(qualities) do
+            local item = { name = name, quality = quality_name }
+            if mode == "total" then
+                total = total + network.get_item_count(item)
+            else
+                total = total + network.get_supply_counts(item)[mode]
+            end
+        end
+    end
+
+    return total
 end
 
 -- ========================================================================

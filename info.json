@@ -1,9 +1,12 @@
 {
   "name": "logistic-ledger",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "title": "Logistic Ledger",
   "author": "SuperPyroManiac",
-  "description": "A detailed ledger for your logistic networks. See exactly how much of every item sits in storage, passive provider, buffer and active provider chests, per network or per surface. Hover any item and press Shift + Z to look it up instantly. Works with or without Space Age and quality.",
+  "description": "A detailed ledger for your logistic networks. See exactly how much of every item sits in storage, passive provider, buffer and active provider chests, per network or per surface, what requesters still need, and what Cybersyn trains are carrying. Pin items to a live watchlist with trends and low stock alerts. Hover any item and press Shift + Z to inspect it. Works with or without Space Age and quality.",
   "factorio_version": "2.1",
-  "dependencies": ["base >= 2.1.25"]
+  "dependencies": [
+    "base >= 2.1.25",
+    "? cybersyn"
+  ]
 }
