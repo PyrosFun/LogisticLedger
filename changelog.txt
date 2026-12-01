@@ -1,0 +1,13 @@
+---------------------------------------------------------------------------------------------------
+Version: 0.1.0
+Date: 12. 01. 2026
+  Features:
+    - Initial release.
+    - Ledger window listing every logistic network per surface, or all surfaces at once.
+    - Item grid per network or scope, sortable by stock or item order, with search.
+    - Item breakdown by chest type: storage, passive provider, buffer and active provider.
+    - Items carried by robots, largest stacks with a show on map button, and per network totals.
+    - Quality support: grouped by default, optional one slot per quality, and a per item quality filter.
+    - Hover any item, building, tile or recipe and press Shift + Z to look it up.
+    - Rename logistic networks from the ledger.
+    - Top button (works with GUI Unifyer), shortcut bar button and per player settings.

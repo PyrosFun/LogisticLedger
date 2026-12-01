@@ -1,0 +1,9 @@
+{
+  "name": "logistic-ledger",
+  "version": "0.1.0",
+  "title": "Logistic Ledger",
+  "author": "SuperPyroManiac",
+  "description": "A detailed ledger for your logistic networks. See exactly how much of every item sits in storage, passive provider, buffer and active provider chests, per network or per surface. Hover any item and press Shift + Z to look it up instantly. Works with or without Space Age and quality.",
+  "factorio_version": "2.1",
+  "dependencies": ["base >= 2.1.25"]
+}
