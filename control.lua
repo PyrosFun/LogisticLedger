@@ -66,7 +66,7 @@ script.on_event(defines.events.on_runtime_mod_setting_changed, function(event)
     local player = event.player_index and game.get_player(event.player_index)
     if not player then return end
 
-    if event.setting == "logistic-ledger-show-button" then
+    if event.setting == "logistic-ledger-show-button" or event.setting == "gu_button_style_setting" then
         gui.update_button(player)
     elseif event.setting == "logistic-ledger-show-hud" then
         watchlist.update_hud(player)

@@ -436,19 +436,25 @@ function gui.on_tick(tick)
     end
 end
 
+-- GUI Unifyer only restyles buttons of mods it knows, so follow its chosen style to sit in with them.
+local function button_style(player)
+    if script.active_mods["GUI_Unifyer"] then
+        return player.mod_settings["gu_button_style_setting"].value
+    end
+    return "slot_button"
+end
+
 function gui.update_button(player)
     if player.mod_settings["logistic-ledger-show-button"].value then
         local flow = mod_gui.get_button_flow(player)
-        if not flow[BUTTON_NAME] then
-            flow.add({
-                type = "sprite-button",
-                name = BUTTON_NAME,
-                style = mod_gui.button_style,
-                sprite = "item/logistic-robot",
-                tooltip = { "logistic-ledger.button-tooltip" },
-                tags = { ll_click = "toggle" }
-            })
-        end
+        local button = flow[BUTTON_NAME] or flow.add({
+            type = "sprite-button",
+            name = BUTTON_NAME,
+            sprite = "item/logistic-robot",
+            tooltip = { "logistic-ledger.button-tooltip" },
+            tags = { ll_click = "toggle" }
+        })
+        button.style = button_style(player)
         return
     end
 
