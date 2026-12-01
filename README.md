@@ -25,3 +25,7 @@ Total network counts are not always enough. Logistic Ledger splits every item in
 | Show top button | On | Adds the button to the shared mod button bar. |
 | Auto refresh interval | 2 s | How often an open ledger updates. 0 disables auto refresh. |
 | Include personal roboport networks | Off | Lists networks from personal roboports on characters and spidertrons. |
+
+## AI Disclosure
+AI was used to help me write the bulk of this. I am a developer with an understanding of how it all works, but AI allows me to write things faster than ever before.
+Mod is tested, and code reviewed by me.
