@@ -14,10 +14,17 @@ data:extend({
         action = "lua",
         toggleable = true,
         order = "l[logistic-ledger]",
-        icon = "__base__/graphics/icons/logistic-robot.png",
+        icon = "__logistic-ledger__/graphics/ledger-icon.png",
         icon_size = 64,
-        small_icon = "__base__/graphics/icons/logistic-robot.png",
+        small_icon = "__logistic-ledger__/graphics/ledger-icon.png",
         small_icon_size = 64
+    },
+    {
+        type = "sprite",
+        name = "logistic-ledger-icon",
+        filename = "__logistic-ledger__/graphics/ledger-icon.png",
+        size = 64,
+        flags = { "gui-icon" }
     }
 })
 

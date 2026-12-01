@@ -450,10 +450,10 @@ function gui.update_button(player)
         local button = flow[BUTTON_NAME] or flow.add({
             type = "sprite-button",
             name = BUTTON_NAME,
-            sprite = "item/logistic-robot",
             tooltip = { "logistic-ledger.button-tooltip" },
             tags = { ll_click = "toggle" }
         })
+        button.sprite = "logistic-ledger-icon"
         button.style = button_style(player)
         return
     end

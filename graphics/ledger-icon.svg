@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="steel" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#9da2a6"/>
+      <stop offset="0.5" stop-color="#6c7176"/>
+      <stop offset="1" stop-color="#43474b"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#10171a"/>
+      <stop offset="1" stop-color="#1d272b"/>
+    </linearGradient>
+    <linearGradient id="hull" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#dfe2e4"/>
+      <stop offset="0.55" stop-color="#8e9499"/>
+      <stop offset="1" stop-color="#50555a"/>
+    </linearGradient>
+    <radialGradient id="lens" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#ffe9a8"/>
+      <stop offset="0.5" stop-color="#f0a92a"/>
+      <stop offset="1" stop-color="#8a4f0c"/>
+    </radialGradient>
+    <pattern id="hazard" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="6" height="6" fill="#1c1c1c"/>
+      <rect width="3" height="6" fill="#e8b923"/>
+    </pattern>
+  </defs>
+
+  <g transform="translate(4 4) scale(1.2174) translate(-3 -15)">
+  <!-- console panel -->
+  <rect x="3" y="15" width="46" height="46" rx="4" fill="#1f2225"/>
+  <rect x="4" y="16" width="44" height="44" rx="3.5" fill="url(#steel)"/>
+  <rect x="4.5" y="16.5" width="43" height="1.5" rx="0.75" fill="#c4c8cb" opacity="0.6"/>
+  <g fill="#2a2d30">
+    <circle cx="8" cy="20" r="1.6"/><circle cx="44" cy="20" r="1.6"/>
+    <circle cx="8" cy="56" r="1.6"/><circle cx="44" cy="56" r="1.6"/>
+  </g>
+  <g fill="#c9cdd0">
+    <circle cx="7.6" cy="19.6" r="0.7"/><circle cx="43.6" cy="19.6" r="0.7"/>
+    <circle cx="7.6" cy="55.6" r="0.7"/><circle cx="43.6" cy="55.6" r="0.7"/>
+  </g>
+
+  <!-- screen with stock bars per chest type -->
+  <rect x="10" y="22" width="32" height="25" rx="2" fill="#0b0f11"/>
+  <rect x="11" y="23" width="30" height="23" rx="1.5" fill="url(#screen)"/>
+  <g>
+    <rect x="13" y="25.5" width="24" height="3.5" rx="1" fill="#f2c230"/>
+    <rect x="13" y="30.8" width="17" height="3.5" rx="1" fill="#e2483e"/>
+    <rect x="13" y="36.1" width="9" height="3.5" rx="1" fill="#4cb35a"/>
+    <rect x="13" y="41.4" width="20" height="3.5" rx="1" fill="#9b59d0"/>
+  </g>
+  <rect x="11" y="23" width="30" height="5" rx="1.5" fill="#ffffff" opacity="0.06"/>
+
+  <!-- hazard strip -->
+  <rect x="10" y="50" width="32" height="5" rx="1" fill="url(#hazard)"/>
+  <rect x="10" y="50" width="32" height="5" rx="1" fill="none" stroke="#1c1c1c" stroke-width="0.8"/>
+
+  </g>
+</svg>
