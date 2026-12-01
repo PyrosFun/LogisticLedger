@@ -1,0 +1,77 @@
+name: Release
+
+# Publishes a GitHub release whenever info.json carries a version that has not been released yet.
+on:
+  push:
+    branches: [main]
+    paths: [info.json]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Read mod name and version
+        id: mod
+        run: |
+          echo "name=$(jq -r .name info.json)" >> "$GITHUB_OUTPUT"
+          echo "version=$(jq -r .version info.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Skip versions that are already released
+        id: check
+        env:
+          VERSION: ${{ steps.mod.outputs.version }}
+        run: |
+          if git rev-parse -q --verify "refs/tags/v$VERSION" > /dev/null; then
+            echo "v$VERSION is already released, nothing to do."
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build mod zip
+        if: steps.check.outputs.release == 'true'
+        env:
+          NAME: ${{ steps.mod.outputs.name }}
+          VERSION: ${{ steps.mod.outputs.version }}
+        run: git archive --format=zip --prefix="${NAME}_${VERSION}/" -o "${NAME}_${VERSION}.zip" HEAD
+
+      # Turns this version's changelog.txt block into Markdown release notes.
+      - name: Extract changelog
+        if: steps.check.outputs.release == 'true'
+        env:
+          VERSION: ${{ steps.mod.outputs.version }}
+        run: |
+          awk -v version="$VERSION" '
+            /^Version: / { found = ($2 == version); next }
+            /^-+$/ { if (found) exit; next }
+            found && /^Date: / { sub(/^Date: */, ""); print "_Released " $0 "_\n"; next }
+            found && /^  [^ ].*:$/ { sub(/^ */, ""); sub(/:$/, ""); print "\n### " $0; next }
+            found && /^    - / { sub(/^    /, ""); print; next }
+            found && /^      / { sub(/^ */, "  "); print; next }
+          ' changelog.txt > notes.md
+
+          if [ ! -s notes.md ]; then
+            echo "::error::changelog.txt has no entry for version $VERSION"
+            exit 1
+          fi
+          cat notes.md
+
+      - name: Create GitHub release
+        if: steps.check.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ steps.mod.outputs.name }}
+          VERSION: ${{ steps.mod.outputs.version }}
+        run: |
+          gh release create "v$VERSION" "${NAME}_${VERSION}.zip" \
+            --title "Logistic Ledger $VERSION" \
+            --notes-file notes.md \
+            --target "$GITHUB_SHA"

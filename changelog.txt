@@ -1,0 +1,15 @@
+---------------------------------------------------------------------------------------------------
+Version: 1.0.0
+Date: 12. 01. 2026
+  Features:
+    - Ledger window listing every logistic network per surface, or across all surfaces.
+    - Item grid with search in your own language and sorting by stock or item order.
+    - Item breakdown by chest type: storage, passive provider, buffer and active provider, plus items carried by robots.
+    - Requests vs supply: requested, already there, on the way and still missing.
+    - Side by side comparison of an item across networks.
+    - Largest stacks with show on map, and highlighting of every chest holding an item in the world and on the map.
+    - Network health warnings for storage, robots and charging queues.
+    - Watchlist with live counts, trend per minute, time until empty and low stock alerts.
+    - Optional Cybersyn support: provider stock, open requests and items in trains.
+    - Shift + Z inspector for any hovered item, building, tile or recipe.
+    - Full quality support, and no Space Age requirement.
